@@ -1,0 +1,14 @@
+[data-ppv="hide"] { display: none !important; }
+[data-ppv="scroll"] {
+  overflow-y: auto !important;
+  touch-action: auto !important;
+  pointer-events: auto !important;
+}
+[data-ppv="fixed"] {
+  position: relative !important;
+  overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
+  top: auto !important;
+  pointer-events: auto !important;
+}

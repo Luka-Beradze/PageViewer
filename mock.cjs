@@ -1,0 +1,20 @@
+const assert=require("node:assert/strict");
+let toggle,update,photo=false,present=true;
+Object.assign(global,{location:{pathname:"/example"},innerWidth:900,innerHeight:700,scrollY:0,
+chrome:{runtime:{onMessage:{addListener(f){toggle=()=>f("toggleViewer",{},()=>{})}}}},
+MutationObserver:class {constructor(fn){update=()=>fn([{type:"attributes"}])}observe(){}},
+getComputedStyle:e=>e,requestAnimationFrame:f=>f()});
+function element(parentElement,position="static"){return {parentElement,position,children:[],isConnected:true,
+setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},matches(){return false},querySelector(){return null},
+getBoundingClientRect(){return {width:900,height:700}},getClientRects(){return [{}]},contains(el){return el===this}}}
+const html=element(null),body=element(html),main=element(body),wall=element(body,"fixed"),box=element(wall),other=element(body);
+body.children=[wall];box.matches=s=>s.includes("dialog");box.querySelector=s=>s.startsWith("input");wall.contains=e=>e===box||e===wall;
+global.document={documentElement:html,body,querySelectorAll(s){return s.startsWith('input')?(present?[{closest:()=>box}]:[]):s.startsWith('main')?[main]:photo?[box,other]:[box]}};
+require("./viewer.js");
+function check(on){assert.equal(wall["data-ppv"],on?"hide":undefined);assert.equal(body["data-ppv"],on?"scroll":undefined)}
+check(true);toggle();check(false);toggle();check(true);
+present=false;update();check(false);present=true;update();check(true);
+photo=true;update();check(false);photo=false;location.pathname="/login";update();check(false);
+console.log("7 mock DOM checks passed");
+
+
