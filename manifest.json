@@ -1,14 +1,28 @@
 {
   "manifest_version": 3,
-  "name": "Public Page Viewer for Facebook",
-  "version": "1.0.0",
+  "name": "FB Page Viewer",
+  "version": "1.0.1",
   "description": "Hide sign-in overlays on public Facebook pages. Click the toolbar icon to pause or resume in this tab.",
-  "action": {"default_title":"Public Page Viewer | Click to pause or resume on Facebook"},
-  "background": {"service_worker":"toolbar.js"},
-  "content_scripts": [{
-    "matches":["https://www.facebook.com/*","https://facebook.com/*","https://m.facebook.com/*"],
-    "js":["viewer.js"],
-    "css":["viewer.css"],
-    "run_at":"document_idle"
-  }]
+  "action": {
+    "default_title": "FB Page Viewer | Click to pause or resume on Facebook"
+  },
+  "background": {
+    "service_worker": "toolbar.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.facebook.com/*",
+        "https://facebook.com/*",
+        "https://m.facebook.com/*"
+      ],
+      "js": [
+        "viewer.js"
+      ],
+      "css": [
+        "viewer.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }

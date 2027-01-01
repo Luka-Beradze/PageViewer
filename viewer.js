@@ -16,6 +16,15 @@
     const r = el.getBoundingClientRect();
     return r.width >= innerWidth * .9 && r.height >= innerHeight * .9;
   }
+  // The backdrop can sit in a separate portal outside the login dialog.
+  function hideBackdrop(el) {
+    if (!el || el === document.body || el === document.documentElement ||
+        marked.has(el) || !fullScreen(el)) return;
+    if (!['absolute','fixed'].includes(getComputedStyle(el).position)) return;
+    const content = main + ',' + dialog + ',article,nav,form,input,button,a,img,video,canvas,iframe';
+    if (el.matches(content) || el.querySelector(content) || el.textContent.trim()) return;
+    mark(el,'hide');
+  }
   function scan() {
     pending = false;
     clear();
@@ -41,11 +50,16 @@
         ![...overlays].some(o => o.contains(d) || d.contains(o)))) return;
     if ([...overlays].some(o => o.contains(document.activeElement))) document.activeElement.blur();
     for (const layer of overlays) {
-      for (const sibling of layer.parentElement.children) {
-        if (sibling !== layer && !sibling.childElementCount && !sibling.textContent.trim() &&
-            fullScreen(sibling) && /fixed|absolute/.test(getComputedStyle(sibling).position)) mark(sibling,"hide");
-      }
       mark(layer,"hide");
+      for (let node = layer; node && node !== document.body; node = node.parentElement) {
+        for (const sibling of node.parentElement.children) {
+          if (sibling !== node) hideBackdrop(sibling);
+        }
+      }
+    }
+    // Check for nested overlays still intercepting the page.
+    for (const el of document.elementsFromPoint(innerWidth / 2, innerHeight / 2)) {
+      hideBackdrop(el);
     }
     let offset = 0;
     for (const el of [document.documentElement, document.body]) {
@@ -58,6 +72,7 @@
     const feed = [...document.querySelectorAll(main)].find(el => el.getClientRects().length);
     for (let el = feed; el && el !== document.body; el = el.parentElement) {
       const s = getComputedStyle(el);
+      if (Number(s.opacity) < 1 || s.filter !== "none") mark(el, "undim");
       if (s.position === "fixed" && fullScreen(el)) {
         offset = Math.max(offset, -parseFloat(s.top) || 0);
         mark(el,"fixed");
@@ -76,7 +91,7 @@
     const watch = 'input,' + dialog;
     if ([...marked].some(el => !el.isConnected) || records.some(r =>
       r.type === "attributes" || [...r.addedNodes, ...r.removedNodes].some(n =>
-        n.nodeType === 1 && (n.matches(watch) || n.querySelector(watch))))) schedule();
+        n.nodeType === 1 && (n.matches(watch) || n.querySelector(watch) || (marked.size && n.isConnected && fullScreen(n)))))) schedule();
   }).observe(document.documentElement, {
     subtree:true, childList:true, attributes:true, attributeFilter:["role","aria-modal","type","hidden","open"]
   });
@@ -88,4 +103,5 @@
   });
   scan();
 })();
+
 

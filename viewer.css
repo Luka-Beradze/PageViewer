@@ -12,3 +12,7 @@
   top: auto !important;
   pointer-events: auto !important;
 }
+[data-ppv="undim"], [data-ppv="fixed"], [data-ppv="scroll"] {
+  opacity: 1 !important;
+  filter: none !important;
+}
